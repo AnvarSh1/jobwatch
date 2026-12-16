@@ -130,10 +130,11 @@ def main():
 
     print(f"Wrote {len(jobs)} jobs from {len(companies)} companies to {out_path}")
     if failed:
-        print(f"{len(failed)} feeds failed:")
+        print(f"WARNING: {len(failed)} feeds failed (stale slugs — fix or remove from companies.json):")
         for f in failed:
             print(f"  {f}")
-        sys.exit(1)  # Let CI flag stale slugs without breaking the whole deploy
+        # Exit 0 so CI always produces a deployable jobs.json even with partial failures.
+        # GitHub Actions will show the warning lines above in the step log.
 
 
 if __name__ == "__main__":

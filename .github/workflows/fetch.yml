@@ -35,23 +35,25 @@ jobs:
         run: pip install -r pipeline/requirements.txt
 
       - name: Fetch jobs
-        # Exit code 1 means some feeds failed — logged but we still deploy
-        # partial results rather than leaving the site stale.
         run: |
           python pipeline/fetch_jobs.py \
             --companies companies.json \
             --out docs/jobs.json \
             --delay 0.6 \
-            --verbose || echo "::warning::Some company feeds failed — check logs above"
+            --verbose
 
       - name: Summarise jobs.json
         run: |
-          python -c "
-          import json, pathlib
-          d = json.loads(pathlib.Path('docs/jobs.json').read_text())
-          size_kb = pathlib.Path('docs/jobs.json').stat().st_size // 1024
-          print(f\"jobs={d['job_count']}  companies={d['company_count']}  generated={d['generated_at']}  size={size_kb}KB\")
-          "
+          python - <<'EOF'
+          import json, pathlib, sys
+          p = pathlib.Path("docs/jobs.json")
+          if not p.exists():
+              print("::error::docs/jobs.json was not created — fetch step likely crashed before writing")
+              sys.exit(1)
+          d = json.loads(p.read_text())
+          size_kb = p.stat().st_size // 1024
+          print(f"jobs={d['job_count']}  companies={d['company_count']}  generated={d['generated_at']}  size={size_kb}KB")
+          EOF
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

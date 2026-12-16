@@ -36,7 +36,7 @@ Everything is gone on page refresh.
 2. Go to **Settings → Pages**.
 3. Set **Source** to `GitHub Actions`.
 4. Run the workflow once manually: **Actions → Fetch jobs and deploy → Run workflow**.
-5. The site will be live at `https://YOUR-USERNAME.github.io/jobwatch/`.
+5. The site will be live at `https://anvarsh1.github.io/jobwatch/`.
 
 ---
 
@@ -91,7 +91,7 @@ python -m http.server 8080 --directory docs
 
 ```bash
 # Clone (or download) the repo
-git clone https://github.com/YOUR-USERNAME/jobwatch.git
+git clone https://github.com/AnvarSh1/jobwatch.git
 cd jobwatch
 
 # Create and activate a virtual environment (recommended)
