@@ -1,8 +1,6 @@
 name: Fetch jobs and deploy
 
 on:
-  push:
-    branches: [master]
   schedule:
     - cron: "0 6 * * *"   # daily at 06:00 UTC
   workflow_dispatch:        # manual trigger from the Actions tab
