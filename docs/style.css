@@ -121,16 +121,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 
 .site-logo {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   display: block;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-sizing: border-box;
 }
-/* invert the black SVG to white in dark mode */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .site-logo { filter: invert(1); }
-}
-:root[data-theme="dark"] .site-logo { filter: invert(1); }
+/* dark mode: logo stays black-on-white chip — no invert needed */
 .site-subtitle { color: var(--text-muted); font-size: .9rem; }
 
 .theme-toggle {
