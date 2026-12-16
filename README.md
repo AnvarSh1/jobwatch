@@ -2,7 +2,7 @@
 
 Match your CV against live job postings from public company boards — privately, in your browser.
 
-**Live site:** `https://AnvarSh1.github.io/jobwatch/`
+**Live site:** `https://anvarsh1.github.io/jobwatch/`
 
 ---
 
