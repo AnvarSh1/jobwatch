@@ -1,0 +1,161 @@
+# jobwatch configuration — copy this to config.yaml and edit it.
+# Lines starting with # are comments and are ignored.
+
+# --------------------------------------------------------------------------
+# Files
+# --------------------------------------------------------------------------
+db: jobwatch.sqlite        # SQLite database (created automatically on first run)
+cv_file: cv.txt            # plain-text copy of your CV
+digest_dir: digests        # where daily Markdown digests are written
+
+# --------------------------------------------------------------------------
+# Scoring
+# --------------------------------------------------------------------------
+scoring:
+  method: local            # local = free, offline (NLTK + TF-IDF); llm = Anthropic API
+  apply_at: 55             # score >= this → "apply" in the digest
+  skip_below: 25           # score <  this → "skip" (hidden from digest, still counted)
+  skill_floor: 12          # minimum denominator for skill-overlap score (avoids 100% from one hit)
+  title_penalties: {}      # deduct points when these words appear in the title
+                           # e.g. {intern: 20, staff: 15, manager: 15}
+  management_penalty: 0    # extra penalty when the posting mentions managing people
+  max_years: 10            # deduct points when posting asks for more years than this
+  watch_terms: {}          # skills you don't have — noted as gaps in the digest
+                           # e.g. {java: 3, scala: 3, golang: 2}
+
+# --------------------------------------------------------------------------
+# LLM scoring (only used when scoring.method: llm)
+# Requires ANTHROPIC_API_KEY in your environment. Free-tier models work fine.
+# --------------------------------------------------------------------------
+llm:
+  enabled: true
+  model: claude-haiku-5-5  # cheapest model; use claude-sonnet-5-5 for higher quality
+  max_per_run: 30           # cap on API calls per run (cost control)
+  min_keyword_score: 10     # skip LLM for postings that barely mention your skills
+
+# --------------------------------------------------------------------------
+# Your profile (shown to the LLM scorer alongside your CV)
+# --------------------------------------------------------------------------
+profile:
+  notes: |
+    Write 2-4 sentences: where you are based, what roles you are looking for,
+    location and remote preferences, any hard constraints.
+    Example: Based in Amsterdam, Netherlands. Looking for solutions engineering
+    or field engineering roles. Netherlands (hybrid) or remote in EU only.
+
+# --------------------------------------------------------------------------
+# Title filters
+# --------------------------------------------------------------------------
+titles:
+  target:                  # keep only postings whose title contains one of these
+    - solutions engineer
+    - field engineer
+    - forward deployed
+    # add more target titles here
+  exclude:                 # drop postings whose title contains any of these
+    - intern
+    - internship
+    - junior
+    - director
+    - vice president
+    - vp
+    - head of
+
+# --------------------------------------------------------------------------
+# Location filters
+# --------------------------------------------------------------------------
+locations:
+  accept:                  # location strings that are accepted
+    - netherlands
+    - amsterdam
+    - europe
+    - emea
+    - eu
+  remote_tokens:           # these words in the location mean "remote is OK"
+    - remote
+    - anywhere
+    - distributed
+  reject:                  # rejected unless a hard-accept location is also present
+    - uk
+    - united kingdom
+  hard_reject:             # always rejected, even alongside an accepted location
+    - united states
+    - usa
+    - canada
+    - apac
+    - australia
+    - singapore
+    - india
+  reject_text:             # drop posting when its full text contains these phrases
+    - must be located in the united states
+    - authorized to work in the united states
+    - us work authorization
+    - security clearance
+
+# --------------------------------------------------------------------------
+# Language filters
+# --------------------------------------------------------------------------
+languages:
+  not_fluent:              # a hard requirement for one of these drops the posting
+    - dutch                # (soft: "Dutch is a plus" is flagged but not dropped)
+    - german
+    - french
+
+language_filter: soft      # hard: drop on hard requirement; soft: flag only; off: ignore
+
+accept_unknown_location: true   # keep postings that have no location listed
+
+# --------------------------------------------------------------------------
+# Company exclusions
+# --------------------------------------------------------------------------
+# Companies to skip entirely (name or slug, case-insensitive).
+# After changing this list, run: python jobwatch.py run --refilter
+# to re-evaluate already-stored postings.
+exclude_companies: []
+
+# Hide postings from companies you already applied to.
+exclude_applied_companies: true
+
+# --------------------------------------------------------------------------
+# Skill weights (used by the local scorer and as a quick pre-filter)
+# Higher weight = skill is more important to you.
+# --------------------------------------------------------------------------
+skills:
+  python: 3
+  kubernetes: 5
+  docker: 2
+  terraform: 3
+  aws: 3
+  azure: 3
+  gcp: 2
+  sql: 1
+  # add your own skills here
+
+# --------------------------------------------------------------------------
+# Companies to watch
+# Find the slug in the job-board URL — see README for details.
+# --------------------------------------------------------------------------
+# Optional: merge in the shared companies.json from this repo:
+# companies_files: [companies.json]  # uncomment to use all 84 companies
+
+companies:
+  - {source: greenhouse, slug: gitlab}
+  - {source: greenhouse, slug: elastic}
+  - {source: ashby,      slug: openai}
+  # add more companies here
+
+# --------------------------------------------------------------------------
+# Remotive (remote-only job aggregator, optional)
+# Ask for few requests per day and link back to remotive.com if you display results.
+# --------------------------------------------------------------------------
+remotive:
+  enabled: false
+  categories: [devops, data]
+
+# --------------------------------------------------------------------------
+# Notifications via ntfy.sh (optional, free, no account needed)
+# Create a unique topic name and subscribe on https://ntfy.sh or the mobile app.
+# --------------------------------------------------------------------------
+notify: {}
+# notify:
+#   ntfy_topic: my-secret-jobwatch-topic
