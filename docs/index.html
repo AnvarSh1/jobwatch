@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobWatch</title>
+
+  <!--
+    Content-Security-Policy:
+    - default-src 'self'   → no inline scripts, no external origins
+    - script-src 'self'    → only scripts served from this same origin (vendor/ included)
+    - connect-src 'self'   → the only fetch is jobs.json from the same origin
+    - style-src 'self'     → no inline styles, no external stylesheets
+    No cookies, no localStorage, no sessionStorage, no IndexedDB are used.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self';">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <div class="site-header-inner">
+    <a href="." class="site-title">JobWatch</a>
+    <span class="site-subtitle">Upload your CV · match against live job postings · nothing stored</span>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">🌓</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Privacy notice -->
+  <div class="privacy-banner" role="note">
+    <strong>Your CV never leaves this page.</strong>
+    Text extraction happens in your browser. No data is sent to any server.
+    Everything is gone on refresh — there are no cookies, no local storage, no tracking.
+  </div>
+
+  <!-- CV upload -->
+  <section class="upload-section" aria-labelledby="upload-heading">
+    <h2 id="upload-heading">1 · Upload or paste your CV</h2>
+    <div class="upload-row">
+
+      <div class="drop-zone" id="drop-zone" role="button" tabindex="0"
+           aria-label="Drop a CV file here, or click to browse">
+        <input type="file" id="cv-file" accept=".pdf,.docx,.doc,.txt,.md" aria-hidden="true">
+        <div class="drop-zone-label">Drop a file here or <strong>click to browse</strong></div>
+        <div class="drop-zone-hint">PDF, DOCX, or plain text</div>
+      </div>
+
+      <div class="or-divider" aria-hidden="true">or</div>
+
+      <div class="paste-area">
+        <label for="cv-paste">Paste CV text</label>
+        <textarea id="cv-paste" rows="5" placeholder="Paste your CV here…" aria-label="Paste CV text"></textarea>
+        <button class="btn-primary" id="btn-use-paste" disabled>Use pasted text</button>
+      </div>
+
+    </div>
+    <p class="cv-status" id="cv-status" aria-live="polite"></p>
+  </section>
+
+  <!-- Filters -->
+  <section class="filters-section" aria-labelledby="filters-heading">
+    <h2 id="filters-heading">2 · Filter results</h2>
+    <div class="filters-grid">
+
+      <div class="filter-group">
+        <label for="filter-remote">Work type</label>
+        <select id="filter-remote" aria-label="Filter by work type">
+          <option value="all">All</option>
+          <option value="remote">Remote only</option>
+          <option value="onsite">On-site only</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-company">Company</label>
+        <select id="filter-company" aria-label="Filter by company">
+          <option value="">All companies</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-verdict">Match level</label>
+        <select id="filter-verdict" aria-label="Filter by match level">
+          <option value="all">All</option>
+          <option value="apply">Strong match</option>
+          <option value="maybe">Partial match</option>
+          <option value="skip">Low match</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-keyword">Keyword</label>
+        <input type="search" id="filter-keyword"
+               placeholder="e.g. kubernetes" aria-label="Filter by keyword">
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Meta bar -->
+  <div class="meta-bar" role="status" aria-live="polite">
+    <span class="result-count" id="result-count"></span>
+    <span id="meta-updated"></span>
+  </div>
+
+  <!-- Results -->
+  <section id="results" aria-label="Job results" aria-live="polite">
+    <!-- Populated by app.js -->
+  </section>
+
+  <!-- Privacy details (expandable) -->
+  <details class="privacy-details" id="privacy-details">
+    <summary>How privacy works — verify in DevTools</summary>
+    <div class="privacy-body">
+      <p>
+        <strong>CV processing is entirely local.</strong>
+        When you upload or paste your CV, the text is kept in a JavaScript variable
+        in this tab. It is not sent anywhere — you can verify this in the
+        <code>Network</code> tab of your browser DevTools. The only outbound request
+        you will see is the initial fetch of <code>jobs.json</code> from this same origin.
+      </p>
+      <p>
+        <strong>No storage.</strong>
+        This page writes nothing to <code>localStorage</code>, <code>sessionStorage</code>,
+        <code>IndexedDB</code>, or cookies. When you close or refresh the tab, your CV text
+        and all scores are gone.
+      </p>
+      <p>
+        <strong>Strict Content Security Policy.</strong>
+        A <code>Content-Security-Policy</code> meta tag restricts <code>connect-src</code>
+        to <code>'self'</code>. Even if malicious code were injected, it could not exfiltrate
+        data to an external server. Check the <code>Elements</code> panel for the
+        <code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code> tag in <code>&lt;head&gt;</code>.
+      </p>
+      <p>
+        <strong>No third-party scripts.</strong>
+        The PDF (pdf.js) and DOCX (mammoth.js) libraries are served from this site's
+        <code>vendor/</code> folder, not from an external CDN, so there are no
+        third-party network requests at all.
+      </p>
+      <p>
+        <strong>Scoring happens in your browser.</strong>
+        The TF-IDF scorer in <code>scorer.js</code> runs entirely in your tab.
+        Job descriptions are trimmed to 600 characters and loaded once from
+        <code>jobs.json</code> — they contain only the public information already
+        on the company's job board.
+      </p>
+    </div>
+  </details>
+
+  <!-- Self-hosted CLI section -->
+  <section class="cli-section" aria-labelledby="cli-heading">
+    <h2 id="cli-heading">Run it yourself</h2>
+    <p>
+      The <strong>jobwatch</strong> CLI keeps a local history of postings, scores them
+      against your CV with TF-IDF or an LLM, and writes a daily Markdown digest.
+      No data is sent to any third party (except the LLM provider if you opt in).
+    </p>
+    <p>Clone the repo, install dependencies, and run:</p>
+    <div class="cli-block" role="region" aria-label="CLI quick-start commands">git clone https://github.com/YOUR-USERNAME/jobwatch.git
+cd jobwatch
+pip install requests pyyaml                   # add nltk for local scoring
+cp config.yaml.example config.yaml            # edit with your preferences
+echo "Your CV text here" > cv.txt
+python jobwatch.py run --config config.yaml</div>
+    <p style="margin-top:.6rem">
+      See the <a href="https://github.com/YOUR-USERNAME/jobwatch#readme" target="_blank" rel="noopener noreferrer">README</a>
+      for the full setup guide, including how to add companies and use LLM scoring.
+    </p>
+  </section>
+
+</main>
+
+<footer role="contentinfo">
+  <div class="footer-links">
+    <a href="https://github.com/YOUR-USERNAME/jobwatch" target="_blank" rel="noopener noreferrer">Fork on GitHub</a>
+    <span>·</span>
+    <a href="https://github.com/YOUR-USERNAME/jobwatch#adding-companies" target="_blank" rel="noopener noreferrer">Add a company</a>
+    <span>·</span>
+    <!-- Optional: replace href with your donation link -->
+    <a href="#" aria-label="Support this project (donation link placeholder)">Support this project</a>
+    <span>·</span>
+    <span>All postings link to the original company job boards</span>
+  </div>
+</footer>
+
+<!--
+  pdf.js and mammoth.js are dynamically imported inside cv-parser.js
+  only when the user uploads a file (lazy-load, no upfront cost).
+  No external scripts, no inline scripts — strict CSP is satisfied.
+-->
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
