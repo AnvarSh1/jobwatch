@@ -1,0 +1,19 @@
+# Personal / private files — never commit these
+cv.txt
+cv.pdf
+cv.docx
+config.yaml
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+digests/
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Generated at CI time — not stored in the repo
+docs/jobs.json
+
+# macOS
+.DS_Store
