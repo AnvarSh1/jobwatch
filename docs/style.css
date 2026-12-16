@@ -482,7 +482,15 @@ footer .footer-links { display: flex; gap: 1.25rem; justify-content: center; fle
   color: var(--text);
 }
 .company-check:hover { background: color-mix(in srgb, var(--accent) 8%, var(--bg-card)); }
-.company-check input { margin: 0; cursor: pointer; accent-color: var(--accent); }
+.company-check input[type="checkbox"] {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.company-check span { flex: 1; }
 
 /* ── load-more button ───────────────────────────────────────────── */
 .btn-load-more {
