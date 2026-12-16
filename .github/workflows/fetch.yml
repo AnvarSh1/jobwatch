@@ -16,11 +16,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  fetch-and-deploy:
+  # ── Job 1: fetch jobs and prepare the site artifact ─────────────────────────
+  fetch:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
 
     steps:
       - name: Checkout
@@ -37,8 +35,8 @@ jobs:
         run: pip install -r pipeline/requirements.txt
 
       - name: Fetch jobs
-        # Exit code 1 means some feeds failed — that's logged but we still deploy
-        # the partial results rather than leaving the site stale.
+        # Exit code 1 means some feeds failed — logged but we still deploy
+        # partial results rather than leaving the site stale.
         run: |
           python pipeline/fetch_jobs.py \
             --companies companies.json \
@@ -46,23 +44,33 @@ jobs:
             --delay 0.6 \
             --verbose || echo "::warning::Some company feeds failed — check logs above"
 
-      - name: Show jobs.json summary
+      - name: Summarise jobs.json
         run: |
-          python - <<'PY'
+          python -c "
           import json, pathlib
-          d = json.loads(pathlib.Path("docs/jobs.json").read_text())
-          print(f"jobs={d['job_count']}  companies={d['company_count']}  generated={d['generated_at']}")
-          size_kb = pathlib.Path("docs/jobs.json").stat().st_size // 1024
-          print(f"jobs.json size: {size_kb} KB")
-          PY
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+          d = json.loads(pathlib.Path('docs/jobs.json').read_text())
+          size_kb = pathlib.Path('docs/jobs.json').stat().st_size // 1024
+          print(f\"jobs={d['job_count']}  companies={d['company_count']}  generated={d['generated_at']}  size={size_kb}KB\")
+          "
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/
+
+  # ── Job 2: deploy to GitHub Pages ───────────────────────────────────────────
+  # Requires: Settings → Pages → Source: GitHub Actions
+  # This job failing does NOT fail the fetch job above.
+  deploy:
+    needs: fetch
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Deploy to GitHub Pages
         id: deploy
