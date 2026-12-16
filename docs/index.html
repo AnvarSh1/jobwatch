@@ -59,6 +59,12 @@
 
     </div>
     <p class="cv-status" id="cv-status" aria-live="polite"></p>
+    <div class="score-progress" id="score-progress" hidden>
+      <div class="score-progress-track">
+        <div class="score-progress-fill" id="score-progress-bar"></div>
+      </div>
+      <span class="score-progress-label" id="score-progress-label"></span>
+    </div>
   </section>
 
   <!-- Filters -->
@@ -76,9 +82,17 @@
       </div>
 
       <div class="filter-group">
-        <label for="filter-company">Company</label>
-        <select id="filter-company" aria-label="Filter by company">
-          <option value="">All companies</option>
+        <label id="company-filter-label">Company</label>
+        <details class="company-picker" id="company-picker">
+          <summary id="company-picker-summary">All companies</summary>
+          <div class="company-checklist" id="company-checklist"></div>
+        </details>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-country">Country</label>
+        <select id="filter-country" aria-label="Filter by country">
+          <option value="">All countries</option>
         </select>
       </div>
 
@@ -161,14 +175,14 @@
       No data is sent to any third party (except the LLM provider if you opt in).
     </p>
     <p>Clone the repo, install dependencies, and run:</p>
-    <div class="cli-block" role="region" aria-label="CLI quick-start commands">git clone https://github.com/YOUR-USERNAME/jobwatch.git
+    <div class="cli-block" role="region" aria-label="CLI quick-start commands">git clone https://github.com/AnvarSh1/jobwatch.git
 cd jobwatch
 pip install requests pyyaml                   # add nltk for local scoring
 cp config.yaml.example config.yaml            # edit with your preferences
 echo "Your CV text here" > cv.txt
 python jobwatch.py run --config config.yaml</div>
     <p style="margin-top:.6rem">
-      See the <a href="https://github.com/YOUR-USERNAME/jobwatch#readme" target="_blank" rel="noopener noreferrer">README</a>
+      See the <a href="https://github.com/AnvarSh1/jobwatch#readme" target="_blank" rel="noopener noreferrer">README</a>
       for the full setup guide, including how to add companies and use LLM scoring.
     </p>
   </section>
@@ -177,9 +191,9 @@ python jobwatch.py run --config config.yaml</div>
 
 <footer role="contentinfo">
   <div class="footer-links">
-    <a href="https://github.com/YOUR-USERNAME/jobwatch" target="_blank" rel="noopener noreferrer">Fork on GitHub</a>
+    <a href="https://github.com/AnvarSh1/jobwatch" target="_blank" rel="noopener noreferrer">Fork on GitHub</a>
     <span>·</span>
-    <a href="https://github.com/YOUR-USERNAME/jobwatch#adding-companies" target="_blank" rel="noopener noreferrer">Add a company</a>
+    <a href="https://github.com/AnvarSh1/jobwatch#adding-or-removing-companies" target="_blank" rel="noopener noreferrer">Add a company</a>
     <span>·</span>
     <!-- Optional: replace href with your donation link -->
     <a href="#" aria-label="Support this project (donation link placeholder)">Support this project</a>

@@ -137,6 +137,60 @@ function cosine(vecA, vecB) {
 }
 
 // ---------------------------------------------------------------------------
+// Default tech vocabulary — used to auto-detect skills from a CV.
+// Keys are terms (phrases OK), values are relative weights 1–5.
+// ---------------------------------------------------------------------------
+export const TECH_VOCAB = {
+  // Languages
+  python: 3, javascript: 3, typescript: 3, java: 3, golang: 3, go: 3,
+  rust: 3, "c++": 3, "c#": 3, ruby: 3, scala: 3, kotlin: 3, swift: 3,
+  php: 2, bash: 2, shell: 2, elixir: 2, haskell: 2, clojure: 2,
+  // Databases
+  sql: 2, postgresql: 3, postgres: 3, mysql: 3, mongodb: 3, redis: 3,
+  elasticsearch: 3, cassandra: 3, dynamodb: 3, bigquery: 3, snowflake: 3,
+  clickhouse: 3, databricks: 3, neo4j: 2, sqlite: 2, supabase: 3,
+  // Cloud
+  aws: 3, gcp: 3, azure: 3, "google cloud": 3, "amazon web services": 3,
+  ec2: 2, s3: 2, lambda: 2, cloudformation: 3,
+  // DevOps / Infra
+  kubernetes: 4, docker: 3, terraform: 3, ansible: 3, helm: 3,
+  "ci/cd": 3, jenkins: 3, gitlab: 2, circleci: 2, github: 2,
+  linux: 2, unix: 2, prometheus: 3, grafana: 3, datadog: 3, splunk: 3,
+  nginx: 2, vault: 2, istio: 3, argocd: 3, pulumi: 3,
+  // AI / ML
+  "machine learning": 4, "deep learning": 4, pytorch: 4, tensorflow: 4,
+  "scikit-learn": 3, numpy: 2, pandas: 2, transformers: 3,
+  llm: 4, "large language model": 4, nlp: 4, "natural language processing": 4,
+  "computer vision": 4, langchain: 3, "vector database": 3, rag: 3,
+  mlflow: 3, "feature store": 3, openai: 3, "generative ai": 4,
+  // Data Engineering
+  spark: 3, kafka: 3, airflow: 3, dbt: 3, flink: 3, fivetran: 3,
+  dagster: 3, "data pipeline": 3, etl: 3, elt: 3,
+  "data warehouse": 3, "data lake": 3,
+  // Web / API
+  react: 3, vue: 3, angular: 3, nextjs: 3, nodejs: 3, "node.js": 3,
+  graphql: 3, rest: 2, grpc: 3, fastapi: 3, django: 3, flask: 2, rails: 3,
+  // Security
+  "zero trust": 3, "soc 2": 3, gdpr: 2, "penetration testing": 3,
+  // GTM / Solutions Engineering / Field roles
+  "solutions engineer": 5, "solutions engineering": 5, "field engineer": 5,
+  "solutions architect": 5, "technical account manager": 5,
+  "pre-sales": 4, presales: 4, "proof of concept": 3, poc: 3,
+  "technical sales": 4, "customer success": 3, "forward deployed": 4,
+  integration: 2, api: 2, sdk: 2, webhook: 2, "product demo": 3,
+  "value engineering": 4, "technical onboarding": 3, implementation: 2,
+};
+
+/**
+ * Scan CV text for known skills and return them as skill weights.
+ * Falls back to {} if nothing is detected (scoring then uses cosine only).
+ */
+export function inferCvSkills(cvText) {
+  const toks = tokenise(cvText, true);
+  return presentTerms(toks, TECH_VOCAB);
+}
+
+// ---------------------------------------------------------------------------
 // Scorer class
 // ---------------------------------------------------------------------------
 
