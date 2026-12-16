@@ -3,7 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JobWatch</title>
+  <title>JobWatch — Match Your CV to Live Tech Jobs</title>
+
+  <!-- SEO -->
+  <meta name="description" content="Upload your CV and score it against 9 000+ live job postings from Anthropic, OpenAI, Snowflake, and 100+ other tech companies. TF-IDF matching runs entirely in your browser — your CV never leaves your device.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://anvarsh1.github.io/jobwatch/">
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website">
+  <meta property="og:url"         content="https://anvarsh1.github.io/jobwatch/">
+  <meta property="og:site_name"   content="JobWatch">
+  <meta property="og:title"       content="JobWatch — Match Your CV to Live Tech Jobs">
+  <meta property="og:description" content="Upload your CV and score it against 9 000+ live job postings from 100+ tech companies. 100% private — TF-IDF matching runs entirely in your browser.">
+  <!-- og:image: convert og-image.svg to og-image.png for LinkedIn/Facebook/Twitter support -->
+  <meta property="og:image"       content="https://anvarsh1.github.io/jobwatch/og-image.svg">
+  <meta property="og:image:type"  content="image/svg+xml">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"   content="JobWatch — eye logo with tagline: Match your CV to live job postings, privately, in your browser.">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="JobWatch — Match Your CV to Live Tech Jobs">
+  <meta name="twitter:description" content="Score your CV against 9 000+ live job postings from 100+ tech companies. Runs in your browser, nothing stored.">
+  <meta name="twitter:image"       content="https://anvarsh1.github.io/jobwatch/og-image.svg">
+  <meta name="twitter:image:alt"   content="JobWatch open graph image">
 
   <!--
     Content-Security-Policy:
@@ -16,13 +41,17 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self';">
 
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header" role="banner">
   <div class="site-header-inner">
-    <a href="." class="site-title">JobWatch</a>
+    <a href="." class="site-title">
+      <img class="site-logo" src="favicon.svg" alt="" width="22" height="22" aria-hidden="true">
+      JobWatch
+    </a>
     <span class="site-subtitle">Upload your CV · match against live job postings · nothing stored</span>
     <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode">🌓</button>
   </div>

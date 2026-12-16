@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <style>
+      .eo { stroke: #111111; fill: rgba(0,0,0,.09); }
+      .ei { fill: #111111; }
+      .ep { fill: #ffffff; }
+      @media (prefers-color-scheme: dark) {
+        .eo { stroke: #f0f0f0; fill: rgba(255,255,255,.1); }
+        .ei { fill: #f0f0f0; }
+        .ep { fill: #0a0a0a; }
+      }
+    </style>
+  </defs>
+  <path class="eo" d="M5 24C13 12 35 12 43 24C35 36 13 36 5 24Z" stroke-width="3" stroke-linejoin="round"/>
+  <circle class="ei" cx="24" cy="24" r="8"/>
+  <circle class="ep" cx="24" cy="24" r="3.5"/>
+  <circle class="ep" cx="27" cy="21" r="1.5" opacity=".7"/>
+</svg>
